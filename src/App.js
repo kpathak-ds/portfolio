@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import "@/App.css";
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const CONTACT_ENDPOINT = "https://formsubmit.co/ajax/shantanupathak811@gmail.com";
 const ASSETS = {
   resume: "/assets/Kanhaiya_Pathak_Resume.pdf",
   photo: "/assets/kanhaiya-portrait.jpg",
@@ -45,8 +45,8 @@ const projects = [
     name: "CropIntel AI",
     eyebrow: "Agricultural intelligence",
     description:
-      "Machine learning meets the field: crop prediction and data-led recommendations for smarter decisions.",
-    tags: ["Python", "Machine Learning", "AI"],
+      "Precision agriculture platform combining CNN & YOLOv11 leaf diagnostics (R² = 0.75), Explainable AI overlays, and satellite weather monitoring.",
+    tags: ["Python", "CNN", "YOLOv11", "Explainable AI"],
     link: "https://cropintel-ai-flame.vercel.app",
     image: "/assets/projects/cropintel-ai.jpg",
     tone: "lime",
@@ -57,7 +57,7 @@ const projects = [
     name: "Customer Behavior Analysis",
     eyebrow: "Data analytics & BI",
     description:
-      "Customer shopping behavior analysis using SQL, Python, and Power BI to uncover purchasing trends, category insights, and data-driven decisions.",
+      "Analyzed 3,900+ customer transactions ($59.76 avg order, 27% subscription rate) with SQL, Python, and Power BI to surface category and age-group revenue drivers.",
     tags: ["Power BI", "SQL", "Python", "Data Analysis"],
     link: "https://github.com/kpathak-ds/data-science-project",
     image: "/assets/projects/customer-behavior-dashboard.png",
@@ -81,7 +81,7 @@ const projects = [
     name: "Handwritten Digit Recognition",
     eyebrow: "Computer vision & OCR",
     description:
-      "AI-powered handwritten digit recognition using CNN, TensorFlow, Streamlit, OpenCV, and EasyOCR with image, camera, video, and canvas support.",
+      "MNIST-trained CNN classifier (60K+ samples) with OpenCV preprocessing and EasyOCR across 5 input modes: Canvas, Image, Camera, Video, and Multi-Digit OCR.",
     tags: ["CNN", "TensorFlow", "OpenCV", "EasyOCR", "Streamlit"],
     link: "https://handwritten-digit-recognition-cnn-kanhaiyapathak.streamlit.app",
     image: "/assets/projects/handwritten-digit-recognition.png",
@@ -93,7 +93,7 @@ const projects = [
     name: "Kinetic Armour",
     eyebrow: "Full-stack web application",
     description:
-      "Modern gym and fitness platform for exploring memberships, training programs, class schedules, and online registration with a Node.js and Express backend.",
+      "Full-stack gym and fitness platform featuring membership plans, training programs, class schedules, and online registration backed by Node.js and Express.",
     tags: ["HTML5", "CSS3", "JavaScript", "Node.js", "Express"],
     link: "https://kinetic-armour.vercel.app",
     image: "/assets/projects/kinetic-armour.png",
@@ -192,11 +192,19 @@ function App() {
     const form = new FormData(event.currentTarget);
     const payload = Object.fromEntries(form.entries());
     try {
-      await axios.post(`${API}/contact`, payload);
+      await axios.post(
+        CONTACT_ENDPOINT,
+        {
+          ...payload,
+          _subject: `Portfolio Inquiry: ${payload.subject || "New Message"}`,
+          _template: "table",
+        },
+        { headers: { Accept: "application/json" } },
+      );
       setStatus("Message sent — I’ll be in touch soon.");
       event.currentTarget.reset();
     } catch (error) {
-      setStatus(error.response?.data?.detail || "Couldn’t send this yet. Please email me directly.");
+      setStatus("Could not send via form right now — please use Email me directly or WhatsApp.");
     }
   };
 
