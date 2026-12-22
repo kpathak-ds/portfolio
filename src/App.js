@@ -10,6 +10,7 @@ import {
   FileText,
   Github,
   GraduationCap,
+  Linkedin,
   Mail,
   MapPin,
   Menu,
