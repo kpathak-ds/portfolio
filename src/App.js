@@ -193,7 +193,7 @@ function App() {
     const form = new FormData(event.currentTarget);
     const payload = Object.fromEntries(form.entries());
     try {
-      await axios.post(
+      const { data } = await axios.post(
         CONTACT_ENDPOINT,
         {
           ...payload,
@@ -202,6 +202,10 @@ function App() {
         },
         { headers: { Accept: "application/json" } },
       );
+      if (data?.success === "false" || data?.success === false) {
+        setStatus(data.message || "Form activation pending — please check your email.");
+        return;
+      }
       setStatus("Message sent — I’ll be in touch soon.");
       event.currentTarget.reset();
     } catch (error) {
