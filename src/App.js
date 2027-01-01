@@ -20,7 +20,8 @@ import {
 } from "lucide-react";
 import "@/App.css";
 
-const CONTACT_ENDPOINT = "https://formsubmit.co/ajax/shantanupathak811@gmail.com";
+const CONTACT_ENDPOINT = "https://api.web3forms.com/submit";
+const WEB3FORMS_KEY = "5e82c5d1-59ad-46a3-b727-31f069ded7d8";
 const ASSETS = {
   resume: "/assets/Kanhaiya_Pathak_Resume.pdf",
   photo: "/assets/kanhaiya-portrait.jpg",
@@ -196,14 +197,17 @@ function App() {
       const { data } = await axios.post(
         CONTACT_ENDPOINT,
         {
-          ...payload,
-          _subject: `Portfolio Inquiry: ${payload.subject || "New Message"}`,
-          _template: "table",
+          access_key: WEB3FORMS_KEY,
+          from_name: "Kanhaiya Pathak Portfolio",
+          subject: `Portfolio Inquiry: ${payload.subject || "New Message"}`,
+          name: payload.name,
+          email: payload.email,
+          message: payload.message,
         },
-        { headers: { Accept: "application/json" } },
+        { headers: { "Content-Type": "application/json", Accept: "application/json" } },
       );
-      if (data?.success === "false" || data?.success === false) {
-        setStatus(data.message || "Form activation pending — please check your email.");
+      if (!data?.success) {
+        setStatus(data?.message || "Could not send right now — please use Email me directly or WhatsApp.");
         return;
       }
       setStatus("Message sent — I’ll be in touch soon.");
