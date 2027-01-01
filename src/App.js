@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import Lenis from "lenis";
-import axios from "axios";
 import {
   ArrowUpRight,
   Award,
@@ -191,27 +190,24 @@ function App() {
   const sendContact = async (event) => {
     event.preventDefault();
     setStatus("Sending your note…");
-    const form = new FormData(event.currentTarget);
-    const payload = Object.fromEntries(form.entries());
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
+    const subjectText = form.get("subject") || "New Message";
+    form.append("access_key", WEB3FORMS_KEY);
+    form.append("from_name", "Kanhaiya Pathak Portfolio");
+    form.set("subject", `Portfolio Inquiry: ${subjectText}`);
     try {
-      const { data } = await axios.post(
-        CONTACT_ENDPOINT,
-        {
-          access_key: WEB3FORMS_KEY,
-          from_name: "Kanhaiya Pathak Portfolio",
-          subject: `Portfolio Inquiry: ${payload.subject || "New Message"}`,
-          name: payload.name,
-          email: payload.email,
-          message: payload.message,
-        },
-        { headers: { "Content-Type": "application/json", Accept: "application/json" } },
-      );
+      const response = await fetch(CONTACT_ENDPOINT, {
+        method: "POST",
+        body: form,
+      });
+      const data = await response.json();
       if (!data?.success) {
         setStatus(data?.message || "Could not send right now — please use Email me directly or WhatsApp.");
         return;
       }
       setStatus("Message sent — I’ll be in touch soon.");
-      event.currentTarget.reset();
+      formElement.reset();
     } catch (error) {
       setStatus("Could not send via form right now — please use Email me directly or WhatsApp.");
     }
